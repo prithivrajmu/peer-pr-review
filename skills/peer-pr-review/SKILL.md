@@ -112,6 +112,22 @@ else gh pr comment <n> --body-file body.md; fi
 
 Body: `## Self review (<short head SHA>)`, the verdict in one sentence, then one section per check with findings as `file:line` plus the rule or evidence, must-fix first, and "No issues found" for a clean check. In the Copilot section, list each Copilot comment and its state. Write the file in the scratchpad, not the repo.
 
-Self mode only reports. Do not approve, resolve threads, reply to Copilot, or push fixes. Afterwards, give the user the comment URL and the must-fix items in the terminal.
+The review run itself only reports. Do not approve, push fixes or touch Copilot's threads while the subagent reviews. Afterwards, give the user the comment URL and the must-fix items in the terminal.
+
+### Closing Copilot threads (self mode, after the fixes are pushed)
+
+When the user asks you to fix the findings, or says to finish the PR, close Copilot's threads as the last step. The user asked for this (2026-12-04), so it needs no new permission each time. It applies to Copilot's threads on the user's own PR only, never to a human reviewer's thread and never in peer mode.
+
+1. List the threads (the GraphQL query in check 3). Take each thread whose first comment is from a login that starts with `copilot`, and that is not resolved.
+2. For each one, read the code at its path on the pushed head. Resolve only a thread that the code now fixes, or one you decided not to fix for a reason. Do not resolve because the thread is "outdated": outdated only means the line moved.
+3. Reply first, then resolve. The reply is one or two sentences: the commit short SHA, what changed, and the test that checks it (or the reason for no change). Write it in STE.
+4. A thread with a finding you did not fix and did not answer stays open. Tell the user which one.
+
+```bash
+gh api graphql -f query='mutation($t:ID!,$b:String!){addPullRequestReviewThreadReply(input:{pullRequestReviewThreadId:$t,body:$b}){comment{id}}}' -f t=<thread id> -f b='<reply>'
+gh api graphql -f query='mutation($t:ID!){resolveReviewThread(input:{threadId:$t}){thread{isResolved}}}' -f t=<thread id>
+```
+
+Then re-run the Copilot check: ask for a re-review on the new head if the user wants one, and update the self-review comment so its Copilot section says each thread is fixed and resolved.
 
 Both modes: be calibrated. Separate what you verified from what you inferred, and say "no issues found" for a clean check rather than inventing nits.

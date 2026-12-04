@@ -10,7 +10,8 @@ A Claude Code skill that reviews a GitHub pull request with a Sonnet high-effort
 Two modes:
 
 - **Peer mode** (someone else's PR): read-only. It reports in the terminal and drafts a message to the author. It never posts to GitHub unless you ask.
-- **Self mode** (your own PR, or "self review"): it requests a Copilot review if the head commit has none, waits up to 15 minutes for it, then posts the findings as one PR comment. Re-runs edit that comment. It never approves, resolves threads or pushes fixes.
+- **Self mode** (your own PR, or "self review"): it requests a Copilot review if the head commit has none, waits up to 15 minutes for it, then posts the findings as one PR comment. Re-runs edit that comment. The review run never approves, replies to threads or pushes fixes.
+- **Closing Copilot threads** (self mode, after you fix the findings): the skill checks each fix in the code, replies on the Copilot thread with the commit and the test, and resolves it. It never touches a human reviewer's thread.
 
 ## Install
 
